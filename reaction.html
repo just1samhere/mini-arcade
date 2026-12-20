@@ -16,16 +16,18 @@
       width: 100%; max-width: 360px; height: 260px; border-radius: 20px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       cursor: pointer; font-size: 1.5rem; font-weight: bold; padding: 20px;
-      background: #2563eb; transition: background 0.1s ease;
+      background: #2563eb; transition: background 0.1s ease; touch-action: manipulation;
     }
     #sub { font-size: 1rem; font-weight: normal; margin-top: 10px; opacity: 0.9; }
     .stats { margin-top: 18px; color: #bbb; font-size: 1.05rem; }
     .stats span { color: #fff; font-weight: bold; }
-    .ad-space {
-      margin-top: 24px; width: 100%; max-width: 360px; height: 50px;
-      border: 1px dashed #444; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
+    #shareBtn {
+      margin-top: 16px; padding: 10px 22px; font-size: 0.95rem; font-weight: 600;
+      border: none; border-radius: 999px; background: #2563eb; color: #fff;
+      cursor: pointer; display: none;
     }
+    #shareBtn:hover { background: #1d4ed8; }
+    #shareMsg { margin-top: 8px; font-size: 0.85rem; color: #4caf50; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -36,22 +38,28 @@
     <div id="sub">When the box turns green, tap as fast as you can!</div>
   </div>
   <div class="stats">Best Time: <span id="best">--</span> ms</div>
-  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+  <button id="shareBtn" onclick="shareScore()">Share Score</button>
+  <div id="shareMsg"></div>
 
   <script>
     let state = 'idle'; // idle, waiting, go, result
     let timeoutId = null;
     let startTime = 0;
+    let lastScore = null;
     let best = localStorage.getItem('reactBest');
     const box = document.getElementById('box');
     const msg = document.getElementById('msg');
     const sub = document.getElementById('sub');
     const bestEl = document.getElementById('best');
+    const shareBtn = document.getElementById('shareBtn');
+    const shareMsg = document.getElementById('shareMsg');
     if (best) bestEl.textContent = best;
 
     function handleClick() {
       if (state === 'idle' || state === 'result') {
         state = 'waiting';
+        shareBtn.style.display = 'none';
+        shareMsg.textContent = '';
         box.style.background = '#dc2626';
         msg.textContent = 'Wait for green...';
         sub.textContent = 'Do not tap yet!';
@@ -71,16 +79,35 @@
         sub.textContent = 'Tap to try again';
       } else if (state === 'go') {
         const diff = Math.round(performance.now() - startTime);
+        lastScore = diff;
         state = 'result';
         box.style.background = '#2563eb';
         msg.textContent = `${diff} ms`;
         sub.textContent = 'Tap to play again';
+        shareBtn.style.display = 'inline-block';
         if (!best || diff < Number(best)) {
           best = diff;
           localStorage.setItem('reactBest', best);
           bestEl.textContent = best;
         }
       }
+    }
+
+    function shareScore() {
+      const text = `My reaction time is ${lastScore} ms on Reaction Speed! Can you beat me? Play free: https://just1samhere.github.io/mini-arcade/reaction.html`;
+      if (navigator.share) {
+        navigator.share({ title: 'Reaction Speed', text }).catch(() => copyText(text));
+      } else {
+        copyText(text);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        shareMsg.textContent = 'Score copied! Paste it anywhere to challenge friends.';
+      }).catch(() => {
+        shareMsg.textContent = 'Copy failed — try taking a screenshot!';
+      });
     }
   </script>
 </body>
