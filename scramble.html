@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Scramble - Mini Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #121212; color: #fff;
+      padding: 16px; text-align: center;
+    }
+    .back { position: fixed; top: 16px; left: 16px; color: #bbb; text-decoration: none; font-size: 0.9rem; }
+    .card {
+      width: 100%; max-width: 360px; background: #1e1e1e; border: 1px solid #2d2d2d;
+      padding: 26px 20px; border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    h1 { margin: 0 0 8px 0; font-size: 1.7rem; }
+    #scrambled {
+      font-size: 2rem; font-weight: 800; letter-spacing: 5px; margin: 18px 0 8px 0;
+      color: #38bdf8; text-transform: uppercase;
+    }
+    #hint { color: #aaa; font-size: 0.92rem; min-height: 22px; margin-bottom: 14px; }
+    input {
+      width: 100%; padding: 12px; font-size: 1.15rem; text-align: center;
+      border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    button {
+      padding: 10px 20px; font-size: 0.95rem; font-weight: 600; border: none;
+      border-radius: 999px; cursor: pointer;
+    }
+    .primary { background: #38bdf8; color: #0f172a; }
+    .secondary { background: #2d2d2d; color: #fff; }
+    #feedback { margin-top: 12px; min-height: 22px; font-size: 0.95rem; }
+    .stats { margin-top: 12px; color: #bbb; font-size: 0.95rem; }
+    .stats span { color: #fff; font-weight: bold; }
+    .ad-space {
+      margin-top: 22px; width: 100%; max-width: 360px; height: 50px;
+      border: 1px dashed #444; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Back to Arcade</a>
+  <div class="card">
+    <h1>Word Scramble</h1>
+    <div style="color:#aaa;font-size:0.9rem;">Unscramble the letters to keep your streak alive.</div>
+    <div id="scrambled">-----</div>
+    <div id="hint"></div>
+    <input id="guess" type="text" placeholder="Type your guess..." autocomplete="off" />
+    <div class="btns">
+      <button class="primary" onclick="checkGuess()">Submit</button>
+      <button class="secondary" onclick="nextWord(false)">Skip</button>
+    </div>
+    <div id="feedback"></div>
+    <div class="stats">Streak: <span id="streak">0</span> | Best: <span id="best">0</span></div>
+  </div>
+  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+
+  <script>
+    const words = [
+      { w: 'PLANET', h: 'Orbits a star' },
+      { w: 'BRIDGE', h: 'Crosses over water or roads' },
+      { w: 'COFFEE', h: 'Popular morning drink' },
+      { w: 'GALAXY', h: 'Huge system of stars' },
+      { w: 'PUZZLE', h: 'A brain teaser to solve' },
+      { w: 'ROCKET', h: 'Launches into space' },
+      { w: 'SCREEN', h: 'You are looking at it' },
+      { w: 'SUMMER', h: 'Warmest season of the year' },
+      { w: 'WALLET', h: 'Holds cards and cash' },
+      { w: 'WINDOW', h: 'Lets light into a room' },
+      { w: 'FOREST', h: 'Full of tall trees' },
+      { w: 'GUITAR', h: 'Six-string instrument' },
+      { w: 'ISLAND', h: 'Surrounded by water' },
+      { w: 'CAMERA', h: 'Takes photos' },
+      { w: 'MARKET', h: 'Place to buy things' },
+      { w: 'SIGNAL', h: 'Traffic light or phone bar' },
+      { w: 'SILVER', h: 'Shiny grey metal' },
+      { w: 'TUNNEL', h: 'Underground passage' },
+      { w: 'BUTTON', h: 'Click or press it' },
+      { w: 'CLOUDY', h: 'Grey sky weather' }
+    ];
+
+    let current = null;
+    let streak = 0;
+    let best = Number(localStorage.getItem('scrambleBest') || 0);
+    const scEl = document.getElementById('scrambled');
+    const hintEl = document.getElementById('hint');
+    const guessEl = document.getElementById('guess');
+    const fbEl = document.getElementById('feedback');
+    const stEl = document.getElementById('streak');
+    const bestEl = document.getElementById('best');
+    bestEl.textContent = best;
+
+    function shuffleWord(word) {
+      let arr = word.split('');
+      let res = word;
+      let tries = 0;
+      while (res === word && tries < 10) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        res = arr.join('');
+        tries++;
+      }
+      return res;
+    }
+
+    function nextWord(keepFeedback) {
+      current = words[Math.floor(Math.random() * words.length)];
+      scEl.textContent = shuffleWord(current.w);
+      hintEl.textContent = 'Hint: ' + current.h;
+      guessEl.value = '';
+      if (!keepFeedback) {
+        streak = 0;
+        stEl.textContent = streak;
+        fbEl.textContent = '';
+      }
+      guessEl.focus();
+    }
+
+    function checkGuess() {
+      const val = guessEl.value.trim().toUpperCase();
+      if (!val) return;
+      if (val === current.w) {
+        streak++;
+        stEl.textContent = streak;
+        if (streak > best) {
+          best = streak;
+          localStorage.setItem('scrambleBest', best);
+          bestEl.textContent = best;
+        }
+        fbEl.innerHTML = `<span style="color:#4caf50;">Correct! It was ${current.w}.</span>`;
+        setTimeout(() => nextWord(true), 700);
+      } else {
+        fbEl.innerHTML = `<span style="color:#ef4444;">Not quite—try again!</span>`;
+      }
+    }
+
+    guessEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkGuess();
+    });
+
+    nextWord(true);
+  </script>
+</body>
+</html>
