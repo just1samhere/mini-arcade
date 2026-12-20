@@ -22,18 +22,17 @@
       border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
       margin-bottom: 14px; display: none;
     }
+    .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     button {
-      padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+      padding: 12px 24px; font-size: 1rem; font-weight: 600; border: none;
       border-radius: 999px; background: #8b5cf6; color: #fff; cursor: pointer;
     }
     button:hover { background: #7c3aed; }
+    #shareBtn { background: #2563eb; display: none; }
+    #shareBtn:hover { background: #1d4ed8; }
     .stats { margin-top: 14px; color: #bbb; }
     .stats span { color: #fff; font-weight: bold; }
-    .ad-space {
-      margin-top: 24px; width: 100%; max-width: 360px; height: 50px;
-      border: 1px dashed #444; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
-    }
+    #shareMsg { margin-top: 10px; font-size: 0.85rem; color: #4caf50; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -43,19 +42,25 @@
     <div id="status" style="color:#bbb;">Memorize the number before it disappears.</div>
     <div id="numberDisplay"></div>
     <input id="answerInput" type="number" inputmode="numeric" placeholder="Type the number..." />
-    <button id="actionBtn" onclick="startLevel()">Start Game</button>
+    <div class="btns">
+      <button id="actionBtn" onclick="startLevel()">Start Game</button>
+      <button id="shareBtn" onclick="shareScore()">Share Score</button>
+    </div>
+    <div id="shareMsg"></div>
     <div class="stats">Level: <span id="level">1</span> | Best: <span id="best">1</span></div>
   </div>
-  <div class="ad-space">Future Ad Banner Space (320x50)</div>
 
   <script>
     let level = 1;
+    let lastReached = 1;
     let currentNumber = '';
     let best = Number(localStorage.getItem('memBest') || 1);
     const numEl = document.getElementById('numberDisplay');
     const statusEl = document.getElementById('status');
     const inputEl = document.getElementById('answerInput');
     const btnEl = document.getElementById('actionBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const shareMsg = document.getElementById('shareMsg');
     const levelEl = document.getElementById('level');
     const bestEl = document.getElementById('best');
     bestEl.textContent = best;
@@ -76,6 +81,8 @@
       inputEl.style.display = 'none';
       inputEl.value = '';
       btnEl.style.display = 'none';
+      shareBtn.style.display = 'none';
+      shareMsg.textContent = '';
 
       const showTime = 1400 + level * 450;
       setTimeout(() => {
@@ -103,13 +110,32 @@
         btnEl.textContent = `Start Level ${level}`;
         btnEl.onclick = startLevel;
       } else {
+        lastReached = level;
         statusEl.textContent = `Wrong! It was ${currentNumber}.`;
         numEl.textContent = '❌';
         inputEl.style.display = 'none';
         level = 1;
         btnEl.textContent = 'Play Again';
         btnEl.onclick = startLevel;
+        shareBtn.style.display = 'inline-block';
       }
+    }
+
+    function shareScore() {
+      const text = `I reached Level ${lastReached} on Number Memory! Can you beat me? Play free: https://just1samhere.github.io/mini-arcade/memory.html`;
+      if (navigator.share) {
+        navigator.share({ title: 'Number Memory', text }).catch(() => copyText(text));
+      } else {
+        copyText(text);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        shareMsg.textContent = 'Score copied! Paste it anywhere to challenge friends.';
+      }).catch(() => {
+        shareMsg.textContent = 'Copy failed — try taking a screenshot!';
+      });
     }
   </script>
 </body>
