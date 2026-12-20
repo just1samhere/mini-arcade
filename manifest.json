@@ -1,0 +1,9 @@
+{
+  "name": "Mini Arcade",
+  "short_name": "Mini Arcade",
+  "description": "Free, instant browser games for a quick brain break.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#121212"
+}
