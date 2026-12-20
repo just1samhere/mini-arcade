@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aim Trainer - Mini Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #121212; color: #fff;
+      user-select: none; padding: 16px; text-align: center;
+    }
+    .back { position: fixed; top: 16px; left: 16px; color: #bbb; text-decoration: none; font-size: 0.9rem; }
+    h1 { margin: 0 0 8px 0; font-size: 1.8rem; }
+    .stats { display: flex; gap: 20px; justify-content: center; color: #bbb; margin-bottom: 14px; }
+    .stats span { color: #fff; font-weight: bold; }
+    #arena {
+      position: relative; width: 100%; max-width: 360px; height: 320px;
+      background: #1e1e1e; border: 1px solid #2d2d2d; border-radius: 18px;
+      overflow: hidden; cursor: crosshair; touch-action: manipulation;
+    }
+    #target {
+      position: absolute; width: 46px; height: 46px; border-radius: 50%;
+      background: radial-gradient(circle, #ef4444 0%, #ef4444 38%, #fff 39%, #fff 68%, #ef4444 69%);
+      transform: translate(-50%, -50%); cursor: pointer; display: none;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+    }
+    #overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    button {
+      padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+      border-radius: 999px; background: #ef4444; color: #fff; cursor: pointer;
+    }
+    button:hover { background: #dc2626; }
+    .ad-space {
+      margin-top: 22px; width: 100%; max-width: 360px; height: 50px;
+      border: 1px dashed #444; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Back to Arcade</a>
+  <h1>Aim Trainer</h1>
+  <div class="stats">
+    <div>Hits: <span id="score">0</span></div>
+    <div>Best: <span id="best">0</span></div>
+    <div>Time: <span id="time">20</span>s</div>
+  </div>
+
+  <div id="arena" onclick="missClick(event)">
+    <div id="target" onclick="hitTarget(event)"></div>
+    <div id="overlay">
+      <p id="msg" style="color:#aaa;margin:0 0 14px 0;">Tap as many targets as you can in 20 seconds.</p>
+      <button onclick="startGame()">Start Game</button>
+    </div>
+  </div>
+
+  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+
+  <script>
+    let score = 0;
+    let timeLeft = 20;
+    let playing = false;
+    let timer = null;
+    let best = Number(localStorage.getItem('aimBest') || 0);
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const overlay = document.getElementById('overlay');
+    const msg = document.getElementById('msg');
+    const scoreEl = document.getElementById('score');
+    const bestEl = document.getElementById('best');
+    const timeEl = document.getElementById('time');
+    bestEl.textContent = best;
+
+    function startGame() {
+      score = 0;
+      timeLeft = 20;
+      playing = true;
+      scoreEl.textContent = score;
+      timeEl.textContent = timeLeft;
+      overlay.style.display = 'none';
+      target.style.display = 'block';
+      moveTarget();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function moveTarget() {
+      const size = Math.max(48 - Math.floor(score / 4) * 2, 30);
+      target.style.width = size + 'px';
+      target.style.height = size + 'px';
+      const pad = size / 2 + 10;
+      const x = pad + Math.random() * (arena.clientWidth - pad * 2);
+      const y = pad + Math.random() * (arena.clientHeight - pad * 2);
+      target.style.left = x + 'px';
+      target.style.top = y + 'px';
+    }
+
+    function hitTarget(e) {
+      e.stopPropagation();
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    }
+
+    function missClick(e) {
+      if (!playing || e.target === target) return;
+      timeLeft = Math.max(0, timeLeft - 1);
+      timeEl.textContent = timeLeft;
+      if (timeLeft <= 0) endGame();
+    }
+
+    function endGame() {
+      playing = false;
+      clearInterval(timer);
+      target.style.display = 'none';
+      if (score > best) {
+        best = score;
+        localStorage.setItem('aimBest', best);
+        bestEl.textContent = best;
+      }
+      msg.innerHTML = `<strong style="color:#fff;font-size:1.3rem;">Time's Up!</strong><br>Hits: ${score}`;
+      overlay.style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
