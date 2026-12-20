@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hue Spot - Quick Eye Test</title>
+  <title>Hue Spot - Mini Arcade</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0; min-height: 100vh; display: flex; flex-direction: column;
       align-items: center; justify-content: center; background: #121212; color: #ffffff;
-      user-select: none; padding: 16px;
+      user-select: none; padding: 16px; text-align: center;
     }
+    .back { position: fixed; top: 16px; left: 16px; color: #bbb; text-decoration: none; font-size: 0.9rem; }
     .header { text-align: center; margin-bottom: 16px; }
     h1 { margin: 0 0 8px 0; font-size: 1.8rem; letter-spacing: 0.5px; }
     .stats { display: flex; gap: 24px; justify-content: center; font-size: 1.1rem; color: #bbbbbb; }
@@ -23,21 +24,20 @@
       border-radius: 10px; cursor: pointer; transition: transform 0.1s ease;
     }
     .tile:active { transform: scale(0.95); }
+    .btns { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; justify-content: center; }
     button {
-      margin-top: 20px; padding: 12px 28px; font-size: 1rem; font-weight: 600;
+      padding: 12px 24px; font-size: 1rem; font-weight: 600;
       border: none; border-radius: 999px; background: #4caf50; color: white;
       cursor: pointer; transition: background 0.2s;
     }
     button:hover { background: #43a047; }
-    .ad-space {
-      margin-top: 24px; width: 100%; max-width: 340px; height: 50px;
-      border: 1px dashed #444; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
-    }
+    #shareBtn { background: #2563eb; display: none; }
+    #shareBtn:hover { background: #1d4ed8; }
+    #shareMsg { margin-top: 10px; font-size: 0.85rem; color: #4caf50; min-height: 18px; }
   </style>
 </head>
 <body>
-  <a href="index.html" style="position:fixed;top:16px;left:16px;color:#bbb;text-decoration:none;font-size:0.9rem;">← Back to Arcade</a>
+  <a class="back" href="index.html">← Back to Arcade</a>
 
   <div class="header">
     <h1>Hue Spot</h1>
@@ -49,17 +49,18 @@
   </div>
 
   <div id="grid"></div>
-  <button id="startBtn" onclick="startGame()">Start Game</button>
-
-  <!-- This placeholder is where your ad banner will go later -->
-  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+  <div class="btns">
+    <button id="startBtn" onclick="startGame()">Start Game</button>
+    <button id="shareBtn" onclick="shareScore()">Share Score</button>
+  </div>
+  <div id="shareMsg"></div>
 
   <script>
     let score = 0;
     let timeLeft = 15;
     let timer = null;
     let playing = false;
-    let best = localStorage.getItem('hueBest') || 0;
+    let best = Number(localStorage.getItem('hueBest') || 0);
     document.getElementById('best').textContent = best;
 
     const gridEl = document.getElementById('grid');
@@ -67,6 +68,8 @@
     const timeEl = document.getElementById('time');
     const bestEl = document.getElementById('best');
     const startBtn = document.getElementById('startBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const shareMsg = document.getElementById('shareMsg');
 
     function startGame() {
       score = 0;
@@ -75,6 +78,8 @@
       scoreEl.textContent = score;
       timeEl.textContent = timeLeft;
       startBtn.style.display = 'none';
+      shareBtn.style.display = 'none';
+      shareMsg.textContent = '';
       clearInterval(timer);
       timer = setInterval(() => {
         timeLeft--;
@@ -98,21 +103,36 @@
       </div>`;
       startBtn.textContent = 'Play Again';
       startBtn.style.display = 'inline-block';
+      shareBtn.style.display = 'inline-block';
+    }
+
+    function shareScore() {
+      const text = `I scored ${score} on Hue Spot! Can you beat me? Play free: https://just1samhere.github.io/mini-arcade/hue-spot.html`;
+      if (navigator.share) {
+        navigator.share({ title: 'Hue Spot', text }).catch(() => copyText(text));
+      } else {
+        copyText(text);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        shareMsg.textContent = 'Score copied! Paste it anywhere to challenge friends.';
+      }).catch(() => {
+        shareMsg.textContent = 'Copy failed — try taking a screenshot!';
+      });
     }
 
     function nextLevel() {
       gridEl.innerHTML = '';
-      // Grid grows harder as score increases
       const size = Math.min(2 + Math.floor(score / 3), 6);
       gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
       const total = size * size;
       const oddIndex = Math.floor(Math.random() * total);
 
-      // Random base color
       const hue = Math.floor(Math.random() * 360);
       const sat = 65;
       const light = 45 + Math.floor(Math.random() * 15);
-      // Difference gets smaller as score increases
       const diff = Math.max(22 - score * 0.8, 5);
 
       const baseColor = `hsl(${hue}, ${sat}%, ${light}%)`;
@@ -133,6 +153,7 @@
           } else {
             timeLeft = Math.max(0, timeLeft - 2);
             timeEl.textContent = timeLeft;
+            if (timeLeft <= 0) endGame();
           }
         };
         gridEl.appendChild(tile);
