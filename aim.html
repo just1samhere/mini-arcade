@@ -28,18 +28,16 @@
     }
     #overlay {
       position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; padding: 20px;
+      align-items: center; justify-content: center; padding: 20px; gap: 10px;
     }
     button {
-      padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+      padding: 12px 24px; font-size: 1rem; font-weight: 600; border: none;
       border-radius: 999px; background: #ef4444; color: #fff; cursor: pointer;
     }
     button:hover { background: #dc2626; }
-    .ad-space {
-      margin-top: 22px; width: 100%; max-width: 360px; height: 50px;
-      border: 1px dashed #444; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
-    }
+    #shareBtn { background: #2563eb; display: none; }
+    #shareBtn:hover { background: #1d4ed8; }
+    #shareMsg { margin-top: 10px; font-size: 0.85rem; color: #4caf50; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -54,12 +52,12 @@
   <div id="arena" onclick="missClick(event)">
     <div id="target" onclick="hitTarget(event)"></div>
     <div id="overlay">
-      <p id="msg" style="color:#aaa;margin:0 0 14px 0;">Tap as many targets as you can in 20 seconds.</p>
+      <p id="msg" style="color:#aaa;margin:0 0 6px 0;">Tap as many targets as you can in 20 seconds.</p>
       <button onclick="startGame()">Start Game</button>
+      <button id="shareBtn" onclick="shareScore()">Share Score</button>
     </div>
   </div>
-
-  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+  <div id="shareMsg"></div>
 
   <script>
     let score = 0;
@@ -74,6 +72,8 @@
     const scoreEl = document.getElementById('score');
     const bestEl = document.getElementById('best');
     const timeEl = document.getElementById('time');
+    const shareBtn = document.getElementById('shareBtn');
+    const shareMsg = document.getElementById('shareMsg');
     bestEl.textContent = best;
 
     function startGame() {
@@ -83,6 +83,8 @@
       scoreEl.textContent = score;
       timeEl.textContent = timeLeft;
       overlay.style.display = 'none';
+      shareBtn.style.display = 'none';
+      shareMsg.textContent = '';
       target.style.display = 'block';
       moveTarget();
       clearInterval(timer);
@@ -130,6 +132,24 @@
       }
       msg.innerHTML = `<strong style="color:#fff;font-size:1.3rem;">Time's Up!</strong><br>Hits: ${score}`;
       overlay.style.display = 'flex';
+      shareBtn.style.display = 'inline-block';
+    }
+
+    function shareScore() {
+      const text = `I hit ${score} targets in 20s on Aim Trainer! Can you beat me? Play free: https://just1samhere.github.io/mini-arcade/aim.html`;
+      if (navigator.share) {
+        navigator.share({ title: 'Aim Trainer', text }).catch(() => copyText(text));
+      } else {
+        copyText(text);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        shareMsg.textContent = 'Score copied! Paste it anywhere to challenge friends.';
+      }).catch(() => {
+        shareMsg.textContent = 'Copy failed — try taking a screenshot!';
+      });
     }
   </script>
 </body>
