@@ -34,14 +34,11 @@
     }
     .primary { background: #38bdf8; color: #0f172a; }
     .secondary { background: #2d2d2d; color: #fff; }
+    .share { background: #2563eb; color: #fff; margin-top: 12px; }
     #feedback { margin-top: 12px; min-height: 22px; font-size: 0.95rem; }
     .stats { margin-top: 12px; color: #bbb; font-size: 0.95rem; }
     .stats span { color: #fff; font-weight: bold; }
-    .ad-space {
-      margin-top: 22px; width: 100%; max-width: 360px; height: 50px;
-      border: 1px dashed #444; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
-    }
+    #shareMsg { margin-top: 8px; font-size: 0.85rem; color: #4caf50; min-height: 18px; }
   </style>
 </head>
 <body>
@@ -58,8 +55,9 @@
     </div>
     <div id="feedback"></div>
     <div class="stats">Streak: <span id="streak">0</span> | Best: <span id="best">0</span></div>
+    <button class="share" onclick="shareScore()">Share Best Streak</button>
+    <div id="shareMsg"></div>
   </div>
-  <div class="ad-space">Future Ad Banner Space (320x50)</div>
 
   <script>
     const words = [
@@ -94,6 +92,7 @@
     const fbEl = document.getElementById('feedback');
     const stEl = document.getElementById('streak');
     const bestEl = document.getElementById('best');
+    const shareMsg = document.getElementById('shareMsg');
     bestEl.textContent = best;
 
     function shuffleWord(word) {
@@ -140,6 +139,23 @@
       } else {
         fbEl.innerHTML = `<span style="color:#ef4444;">Not quite—try again!</span>`;
       }
+    }
+
+    function shareScore() {
+      const text = `My best streak on Word Scramble is ${best}! Can you beat me? Play free: https://just1samhere.github.io/mini-arcade/scramble.html`;
+      if (navigator.share) {
+        navigator.share({ title: 'Word Scramble', text }).catch(() => copyText(text));
+      } else {
+        copyText(text);
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        shareMsg.textContent = 'Score copied! Paste it anywhere to challenge friends.';
+      }).catch(() => {
+        shareMsg.textContent = 'Copy failed — try taking a screenshot!';
+      });
     }
 
     guessEl.addEventListener('keydown', (e) => {
