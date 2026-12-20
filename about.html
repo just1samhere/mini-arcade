@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About & Privacy - Mini Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #121212; color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; padding: 48px 16px;
+      line-height: 1.6;
+    }
+    .back { position: fixed; top: 16px; left: 16px; color: #bbb; text-decoration: none; font-size: 0.9rem; }
+    .container {
+      width: 100%; max-width: 680px; background: #1e1e1e; border: 1px solid #2d2d2d;
+      border-radius: 18px; padding: 28px 24px;
+    }
+    h1 { margin: 0 0 12px 0; font-size: 1.8rem; }
+    h2 { margin: 22px 0 8px 0; font-size: 1.2rem; color: #4caf50; }
+    p { margin: 0 0 12px 0; color: #ccc; font-size: 0.96rem; }
+    ul { margin: 0 0 12px 0; padding-left: 20px; color: #ccc; font-size: 0.96rem; }
+    a.link { color: #38bdf8; text-decoration: none; }
+    a.link:hover { text-decoration: underline; }
+    footer { margin-top: 24px; color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Back to Arcade</a>
+
+  <div class="container">
+    <h1>About Mini Arcade</h1>
+    <p>Mini Arcade is a free collection of quick, browser-based games designed for short brain breaks. There are no downloads, no accounts, and no complicated setups required—just pick a game and play.</p>
+
+    <h2>Privacy &amp; Data</h2>
+    <p>Your privacy is kept simple:</p>
+    <ul>
+      <li><strong>No logins or personal profiles:</strong> We don't ask for your name, email, or password to play.</li>
+      <li><strong>Local high scores:</strong> Your best scores and streaks are saved directly in your own browser using <code>localStorage</code>. They never leave your device.</li>
+      <li><strong>Feedback form:</strong> If you choose to submit a game idea via our Google Form, Google handles the submission according to its own privacy policy.</li>
+      <li><strong>Future ads:</strong> If advertising is added later to support the site, third-party ad networks may use cookies to display relevant ads.</li>
+    </ul>
+
+    <h2>Suggest a Game</h2>
+    <p>Have an idea for a new mini-game or spotted a bug? Head back to the <a class="link" href="index.html">homepage</a> and tap <strong>Suggest a Game</strong> to send a quick note.</p>
+  </div>
+
+  <footer>Mini Arcade • Built for quick fun</footer>
+</body>
+</html>
