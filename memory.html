@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number Memory - Mini Arcade</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: #121212; color: #ffffff;
+      padding: 16px; text-align: center;
+    }
+    .back { position: fixed; top: 16px; left: 16px; color: #bbb; text-decoration: none; font-size: 0.9rem; }
+    .card {
+      width: 100%; max-width: 360px; background: #1e1e1e; padding: 28px 20px;
+      border-radius: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #numberDisplay { font-size: 2.2rem; font-weight: bold; letter-spacing: 3px; min-height: 52px; margin: 16px 0; }
+    input {
+      width: 100%; padding: 12px; font-size: 1.3rem; text-align: center;
+      border-radius: 10px; border: 1px solid #444; background: #121212; color: #fff;
+      margin-bottom: 14px; display: none;
+    }
+    button {
+      padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+      border-radius: 999px; background: #8b5cf6; color: #fff; cursor: pointer;
+    }
+    button:hover { background: #7c3aed; }
+    .stats { margin-top: 14px; color: #bbb; }
+    .stats span { color: #fff; font-weight: bold; }
+    .ad-space {
+      margin-top: 24px; width: 100%; max-width: 360px; height: 50px;
+      border: 1px dashed #444; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; color: #666; font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="index.html">← Back to Arcade</a>
+  <div class="card">
+    <h1 style="margin:0 0 8px 0;">Number Memory</h1>
+    <div id="status" style="color:#bbb;">Memorize the number before it disappears.</div>
+    <div id="numberDisplay"></div>
+    <input id="answerInput" type="number" inputmode="numeric" placeholder="Type the number..." />
+    <button id="actionBtn" onclick="startLevel()">Start Game</button>
+    <div class="stats">Level: <span id="level">1</span> | Best: <span id="best">1</span></div>
+  </div>
+  <div class="ad-space">Future Ad Banner Space (320x50)</div>
+
+  <script>
+    let level = 1;
+    let currentNumber = '';
+    let best = Number(localStorage.getItem('memBest') || 1);
+    const numEl = document.getElementById('numberDisplay');
+    const statusEl = document.getElementById('status');
+    const inputEl = document.getElementById('answerInput');
+    const btnEl = document.getElementById('actionBtn');
+    const levelEl = document.getElementById('level');
+    const bestEl = document.getElementById('best');
+    bestEl.textContent = best;
+
+    function generateNumber(digits) {
+      let s = '';
+      for (let i = 0; i < digits; i++) {
+        s += i === 0 ? Math.floor(1 + Math.random() * 9) : Math.floor(Math.random() * 10);
+      }
+      return s;
+    }
+
+    function startLevel() {
+      currentNumber = generateNumber(level + 2);
+      levelEl.textContent = level;
+      statusEl.textContent = 'Memorize this number...';
+      numEl.textContent = currentNumber;
+      inputEl.style.display = 'none';
+      inputEl.value = '';
+      btnEl.style.display = 'none';
+
+      const showTime = 1400 + level * 450;
+      setTimeout(() => {
+        numEl.textContent = '';
+        statusEl.textContent = 'What was the number?';
+        inputEl.style.display = 'block';
+        inputEl.focus();
+        btnEl.textContent = 'Submit';
+        btnEl.onclick = checkAnswer;
+        btnEl.style.display = 'inline-block';
+      }, showTime);
+    }
+
+    function checkAnswer() {
+      if (inputEl.value.trim() === currentNumber) {
+        level++;
+        if (level > best) {
+          best = level;
+          localStorage.setItem('memBest', best);
+          bestEl.textContent = best;
+        }
+        statusEl.textContent = 'Correct! Ready for the next level?';
+        numEl.textContent = '✅';
+        inputEl.style.display = 'none';
+        btnEl.textContent = `Start Level ${level}`;
+        btnEl.onclick = startLevel;
+      } else {
+        statusEl.textContent = `Wrong! It was ${currentNumber}.`;
+        numEl.textContent = '❌';
+        inputEl.style.display = 'none';
+        level = 1;
+        btnEl.textContent = 'Play Again';
+        btnEl.onclick = startLevel;
+      }
+    }
+  </script>
+</body>
+</html>
