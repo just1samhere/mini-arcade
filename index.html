@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Arcade - Quick Brain Break Games</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #121212; color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; padding: 40px 16px;
+    }
+    header { text-align: center; margin-bottom: 32px; max-width: 560px; }
+    h1 { margin: 0 0 10px 0; font-size: 2.2rem; letter-spacing: 0.5px; }
+    header p { margin: 0; color: #aaa; font-size: 1.05rem; line-height: 1.5; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px; width: 100%; max-width: 820px;
+    }
+    .card {
+      background: #1e1e1e; border: 1px solid #2d2d2d; border-radius: 18px;
+      padding: 22px; text-decoration: none; color: inherit;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #4caf50; }
+    .icon { font-size: 2rem; margin-bottom: 10px; }
+    .card h2 { margin: 0 0 8px 0; font-size: 1.25rem; }
+    .card p { margin: 0 0 16px 0; color: #aaa; font-size: 0.95rem; line-height: 1.4; }
+    .play-btn {
+      display: inline-block; align-self: flex-start; padding: 8px 18px;
+      border-radius: 999px; background: #4caf50; color: #fff;
+      font-weight: 600; font-size: 0.9rem;
+    }
+    .ad-space {
+      margin-top: 36px; width: 100%; max-width: 728px; height: 90px;
+      border: 1px dashed #444; border-radius: 10px; display: flex;
+      align-items: center; justify-content: center; color: #666; font-size: 0.85rem;
+    }
+    footer { margin-top: 28px; color: #666; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎮 Mini Arcade</h1>
+    <p>Free, instant browser games for a quick 2-minute brain break. No downloads required.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="hue-spot.html">
+      <div>
+        <div class="icon">🎨</div>
+        <h2>Hue Spot</h2>
+        <p>Find the one tile with a slightly different shade before the timer runs out.</p>
+      </div>
+      <span class="play-btn">Play Now →</span>
+    </a>
+
+    <a class="card" href="reaction.html">
+      <div>
+        <div class="icon">⚡</div>
+        <h2>Reaction Speed</h2>
+        <p>Wait for the box to turn green and tap as fast as you can to beat your best time.</p>
+      </div>
+      <span class="play-btn">Play Now →</span>
+    </a>
+
+    <a class="card" href="memory.html">
+      <div>
+        <div class="icon">🧠</div>
+        <h2>Number Memory</h2>
+        <p>Memorize flashing number sequences that grow longer with every level.</p>
+      </div>
+      <span class="play-btn">Play Now →</span>
+    </a>
+  </main>
+
+  <div class="ad-space">Future Ad Banner Space (728x90)</div>
+  <footer>Built with ❤️ • More games coming soon</footer>
+</body>
+</html>
